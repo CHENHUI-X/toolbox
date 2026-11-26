@@ -7,6 +7,7 @@
 /search-llm-api/
 /d-skills/
 /datadream/
+/datadream-mcp-setup/
 /dchat-status/
 /eval-sop/
 /fetch-online-trace/
