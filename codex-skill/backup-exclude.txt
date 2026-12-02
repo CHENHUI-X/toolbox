@@ -8,6 +8,8 @@
 /d-skills/
 /datadream/
 /datadream-mcp-setup/
+/dc-skin/
+/dchat-anime-skin/
 /dchat-status/
 /eval-sop/
 /fetch-online-trace/
