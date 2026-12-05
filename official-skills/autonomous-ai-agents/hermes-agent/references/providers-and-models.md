@@ -29,7 +29,8 @@ Full docs: https://hermes-agent.nousresearch.com/docs/integrations/providers
 | bedrock / vertex / azure-foundry | Cloud SDK / key | AWS SDK creds / Vertex ADC / `AZURE_FOUNDRY_API_KEY` |
 | custom | Config | `model.base_url` + `model.api_key` in config.yaml |
 
-Multiple credentials per provider pool and rotate automatically (`hermes auth`).
+Multiple credentials per provider pool and rotate automatically (`hermes auth`). For OAuth device-flow setup, run `hermes auth add <provider>`, have the user complete the displayed URL/code flow, then verify with `hermes auth list <provider>`; never enter the user's device code or credentials yourself. Before adding another OAuth login, inspect the existing pool first: the provider may warn that two logins are the same account/token family, which adds no quota and may revoke the prior token. Report that warning and leave both entries untouched unless the user explicitly asks to remove one. If removal is requested, identify the intended entry from the latest list, run `hermes auth remove <provider> <index>`, then list again to verify; indices can change after removal. Removing Hermes auth does not necessarily remove that provider's separate CLI credentials.
+
 Fallback chain when the primary fails: `hermes fallback add|remove|list`.
 
 ### User-defined model aliases
