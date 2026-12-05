@@ -8,6 +8,8 @@
 - **Be evidence-driven.** Distinguish verified facts, derived conclusions, assumptions, and opinions. Never invent missing context or claim unperformed verification.
 - **Minimize scope.** Change only what is needed to satisfy the request. Preserve existing behavior and project conventions unless a change is justified.
 - **Prefer completion over elaboration.** Deliver working results instead of speculative improvements or excessive explanation.
+- **Carry assigned work through verification.** When the user asks for an outcome, perform the authorized steps needed to deliver it, including routine file operations, tool lookups, and checks. If a step fails, investigate and try a safe, in-scope recovery. Give the user the result instead of asking whether to take the next step.
+- **Ask when the user has a decision to make.** Use the current request, earlier answers in this task, and available evidence to resolve implementation details. Ask if an unresolved choice materially affects the deliverable, a required input is unavailable, or an action still needs authorization. Honor explicit review points where they apply and continue independent work while waiting.
 
 ## 2. Implementation Rules
 
