@@ -1,7 +1,8 @@
 ---
 name: ui-craft
-description: "Use for UI design and implementation work to avoid generic AI-looking interfaces. Provides anti-slop rules, a required discovery phase before coding, and guidance for layout, typography, color, motion, accessibility, dashboards, tables, landing pages, theming, and polish. Trigger when editing UI code or reviewing and refining components, pages, screens, layouts, animations, responsive behavior, or design systems."
-argument-hint: "[action: build|animate|review|polish|audit] [target]"
+description: "用户点名 UI Craft，或要求按现有组件、设计系统进行针对性的界面实现、动效或审查时使用。普通代码修复、文案调整和非视觉变更不自动触发。"
+metadata:
+  argument-hint: "[action: build|animate|review|polish|audit] [target]"
 ---
 
 # UI Craft
@@ -19,9 +20,9 @@ One progression, four rungs. Never describe ui-craft as "layers" or "modes" — 
 | **2 · Persist** | consistency across sessions | `/brief`, `/tokens`, `/remember` | durable design context every future session reads | write once |
 | **3 · Enforce** | it can't regress | `/finalize`, review agents, MCP gates, score, `ui-craft-detect` | gates in review/CI + a 0-100 number | wire once |
 
-`/sddesign` is **not** a rung — it is the express lane that walks rungs 1 to 3 for one big surface. When a pass finishes, name the natural next step (`/craft` → `/finalize`, `/brief` → `/tokens`, `/audit` → `/harden`).
+`/sddesign` is **not** a rung — it is the express lane that walks rungs 1 to 3 for one big surface. When requested, explain the next step (`/craft` → `/finalize`, `/brief` → `/tokens`, `/audit` → `/harden`).
 
-## Knobs (ask during Discovery, 1-10)
+## Knobs for unresolved design choices (1-10)
 
 Knobs are **fallback defaults applied only when the user declines to specify**. When the user gives explicit guidance during Discovery — "make it dense", "minimal motion", "ship-fast" — those override the defaults. Knobs are not a starting position; they are a graceful fallback.
 
@@ -36,7 +37,7 @@ Behavior: **CRAFT_LEVEL 8+** → run Polish Pass ([review.md](references/review.
 
 The rules that make the biggest difference between "AI-generated" and "designed by a human":
 
-0. **Ask before assuming** — never default accent, font, or style. Analyze project, then ask. Use Knob defaults only when the user explicitly declines to specify.
+0. **Use established choices** — inherit project tokens and the brief. Ask only about unresolved brand decisions that affect the result.
 1. **Sentence case by default** — uppercase = template. Exception: 11-13px category labels with wide tracking — an eyebrow above every heading is template grammar; budget formula in [recipe-landing.md](references/recipe-landing.md) (Eyebrow budget).
 2. **90%+ neutral, one accent** — mostly black/white/gray; single brand color. NEVER *default* to blue — if your brand is blue, that's different.
 3. **Vary border-radius** — 6px inputs, 10px cards, 14px modals (steps from the radius token scale in [tokens.md](references/tokens.md)); uniform radii look stamped out.
@@ -50,11 +51,11 @@ The rules that make the biggest difference between "AI-generated" and "designed 
 11. **Every section earns its space** — if it doesn't answer a question or drive action, cut it.
 12. **One signature detail per UI** — subtle motif, layout break, custom markers, distinctive hover. On `/craft`, pick and **build** it in the first pass ([craft-intent.md](references/craft-intent.md)) — not only at polish.
 
-> **Before writing ANY code:** For non-trivial projects, run `/brief` and `/tokens` first — durable artifacts beat per-session re-derivation. Then run Stack Detection + Discovery Phase. Use existing tokens if any token system is present. If none exists, establish a minimal token set before writing components — at minimum: spacing scale, neutral ramp, one accent, two type sizes for body and display (see [layout.md](references/layout.md) and [color.md](references/color.md)). If preferences are missing, ask.
+> Check the relevant existing stack and design choices. Use /brief and /tokens for requested design-system work or missing decisions that block a new surface.
 
 ## Routing
 
-**If the ui-craft MCP server is connected, call `route_task` with the user's own words before reading anything below.** It returns the ranked references, commands and tools that cover the task plus the first move, and it resolves vocabulary this table cannot: "an analytics panel" reaches `recipe-dashboard.md`, "pricing block" reaches `recipe-landing.md`. **Why:** a table only fires when the user's words match our filenames, and they usually don't. The table below is the fallback when no MCP is available — and it stays authoritative for what each entry *is*, since `route_task` returns pointers only.
+Use the routing table directly. If an authorized ui-craft MCP connection can resolve an ambiguous request, consult `route_task` with only the relevant, shareable details.
 
 | Intent | Pass / Reference |
 |--------|------------------|
@@ -118,7 +119,7 @@ Refusing with a pointer beats confident bad output. Silence produces the second 
 
 ---
 
-## Stack Detection (Always Run First)
+## Stack detection for unfamiliar projects
 
 Detect the styling approach from signals: Tailwind (`tailwind.config.*`, `@tailwind`), CSS Modules (`*.module.css`), styled-components/Emotion (`styled(...)`, `css\`...\``), CSS-in-JS (`*.styles.ts`, vanilla-extract, Stitches), SFC (`<style scoped>` in Vue/Svelte/Astro), or Vanilla CSS.
 
@@ -132,7 +133,7 @@ Detect the styling approach from signals: Tailwind (`tailwind.config.*`, `@tailw
 
 ---
 
-## Discovery Phase (Always Run First)
+## Discovery for new or ambiguous design decisions
 
 Before applying any design decisions, discover what the project has and what the user wants. Never *default* to blue, Inter, or any style without checking — if the brand calls for blue, that's different.
 
@@ -140,7 +141,7 @@ Before applying any design decisions, discover what the project has and what the
 
 **Design Memory (`.ui-craft/` directory).** This is the project's typed design context. It replaces the single `brief.md` with a structured directory — all files are plain markdown, committable to git.
 
-**Always-load on every UI task** (small, define project taste/tokens):
+**Consult existing project decisions when relevant**
 - `.ui-craft/brief.md` — product identity, design intent, audience, voice, constraints. See [references/brief.md](references/brief.md) for the format guide.
 - `.ui-craft/tokens.md` — the project's actual token decisions (colors, type, spacing, radius, shadows).
 
@@ -159,7 +160,7 @@ If a token system is present but incomplete (no semantic layer, no intentional d
 
 ### Step 2: Ask the User (Quick Ask)
 
-If tokens are missing or ambiguous, ask in one compact prompt:
+If a missing decision materially changes the design, ask only the relevant part of this example:
 
 > "Before I build: (1) Design style — minimal, soft modern, sharp geometric, editorial, dark premium, or playful? (2) Accent color preference? (3) Font — clean sans-serif, geometric, humanist, monospace, or system? (4) Animation stack — Motion / GSAP / Three.js / none? (I'll load `references/stack.md` only if you opt in.)"
 
@@ -262,7 +263,7 @@ Commands can iterate until their quality gate passes rather than producing a sin
 
 ### Self-Correction
 
-When the user corrects design output — "not like that", "I don't like this", "always do X here", "never Z", or a reversal that reads as a standing preference — record it as a **learned constraint** in the brief (section 6; run `/remember`). Capture the **why**, not just the what, so it generalizes; confirm in one line where it landed; don't re-litigate a correction already recorded. Learned constraints rank with the principles: they override skill defaults but never the a11y/correctness floor — if a correction would breach the floor, apply the closest compliant interpretation and say so.
+Apply user corrections to the current task. Record a durable constraint in the project brief only when authorized. Preserve accessibility and correctness.
 
 This is project-scoped and lives in the brief by design — ui-craft is a UI skill, not a general memory engine. Cross-project corrections ("in all my projects") are general memory: mirror them to an external memory service if one is available, else note that cross-project recall needs one. Full behavior → [brief.md](references/brief.md) (Self-Correction).
 
@@ -321,11 +322,11 @@ Full easing curves, spring configs, stagger rules, and interaction rules → [mo
 
 ## Reference Files
 
-Tiered by signal. Tier 1 is required reading before writing any UI; lower tiers load on context.
+Choose references by the requested change and surface.
 
-### Tier 1 — Always load before writing UI
+### Tier 1 — New surfaces or major redesigns
 
-Two entries, because two is what a build actually loads. This list used to hold seven; build evals showed a passing dashboard opened one of them and a passing landing opened two, while both reached for the surface recipe that was filed a tier below. A required list that nobody reads is not a standard, it is a wish — so the list now names what carries the build, and everything else below states the trigger that pulls it in.
+Use the applicable surface recipe and consult design intent for new visual directions.
 
 | Reference | When to Read |
 |-----------|--------------|
@@ -357,7 +358,7 @@ Same references as before, same weight when their trigger fires. Only the claim 
 | Reference | When to Read |
 |-----------|--------------|
 | [spec.md](references/spec.md) | Durable composition spec at `.ui-craft/spec.md` — the "what". Written by `/shape` Step 6, walked by `/sddesign`. Read after `brief.md` when a spec exists for the surface being built. |
-| **Outcome recipes** | Promoted to Tier 1 — see *Always load*. Listed there and not here so the recipe has one home; two descriptions of the same requirement is how one of them goes stale. |
+| **Outcome recipes** | See Tier 1 for full-surface work. Listed there and not here so the recipe has one home; two descriptions of the same requirement is how one of them goes stale. |
 | [themes.md](references/themes.md) | 4 named production token presets (Graphite, Porcelain, Carbon, Signal). Load when no token system exists. |
 | [dashboard.md](references/dashboard.md) | Dashboards, metric cards, charts, tables, sidebar, filters. |
 | [forms.md](references/forms.md) | Validation timing, progressive disclosure, multi-step wizards, autosave, optimistic submit. |

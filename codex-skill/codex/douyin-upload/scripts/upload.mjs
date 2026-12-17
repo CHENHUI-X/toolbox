@@ -56,6 +56,9 @@ export async function runWithContext(context, options) {
   const state = await loadState(stateFile);
   const schedule = plan(items, state);
   if (options.plan) return { plan: schedule };
+  if (!options.verify && options.confirmPublish !== true) {
+    throw new Error('请先用 --plan 核对清单，取得本批二次确认后再传 --confirm-publish');
+  }
   if (!options.verify && schedule.some(i => i.action === 'reconcile')) throw new Error('有发布结果未知的条目；先用 --verify 核对后台，禁止再次发布');
   const concurrency = Number(options.concurrency || 4);
   if (!Number.isInteger(concurrency) || concurrency < 1 || concurrency > 4) throw new Error('concurrency 范围为 1–4');
@@ -135,14 +138,17 @@ async function main() {
   const options = {};
   for (let i = 2; i < process.argv.length; i++) {
     const key = process.argv[i].replace(/^--/, '').replace(/-([a-z])/g, (_, c) => c.toUpperCase());
-    if (['plan', 'verify', 'help'].includes(key)) options[key] = true;
+    if (['plan', 'verify', 'confirmPublish', 'help'].includes(key)) options[key] = true;
     else options[key] = process.argv[++i];
   }
   if (options.help || !options.manifest) {
-    console.log('node upload.mjs --manifest upload.json [--plan | --verify] [--profile PATH] [--state PATH] [--concurrency 4] [--collection-url URL] [--playwright PATH]');
+    console.log('node upload.mjs --manifest upload.json [--plan | --verify | --confirm-publish] [--profile PATH] [--state PATH] [--concurrency 4] [--collection-url URL] [--playwright PATH]');
     return;
   }
   options.manifest = path.resolve(options.manifest);
+  if (!options.plan && !options.verify && !options.confirmPublish) {
+    throw new Error('缺少本批发布确认。请先使用 --plan');
+  }
   if (options.plan) { console.log(JSON.stringify(await runWithContext(null, options), null, 2)); return; }
   const packagePath = options.playwright || process.env.DOUYIN_PLAYWRIGHT_PATH;
   const { chromium } = packagePath ? await import(pathToFileURL(path.resolve(packagePath)).href) : await import('playwright');

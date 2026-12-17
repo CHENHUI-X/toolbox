@@ -30,7 +30,7 @@
 2026-10-09 已跑通的本地资源，使用前只确认路径是否仍存在：
 
 - 视频项目：`/Users/didi/project/python_projects/my_projcets/自媒体/一分钟弄懂一件事/`。
-- 此项目固定状态文件：`/Users/didi/project/python_projects/my_projcets/自媒体/一分钟弄懂一件事/.douyin-upload-state.json`。已存入本次核实的 20 条已发布记录；后续批次使用 `--state` 指向它，继续从第 21 集排起。
+- 此项目固定状态文件：`/Users/didi/project/python_projects/my_projcets/自媒体/一分钟弄懂一件事/.douyin-upload-state.json`。后续批次用 `--state` 指向它，先核对后台已有集数及状态，避免覆盖或重发。
 - Node：`/Users/didi/.hermes/node/bin/node`，系统 `node` 也可用。
 - 已安装 Playwright 入口：`/Users/didi/.codex/.chatgpt-projects/g-p-6ac75d79e4348191aee2a481a13700f3/output/douyin-batch/node_modules/playwright/index.mjs`。使用 `--playwright` 可直接复用，无须重新下载。
 - 已登录 profile：`/Users/didi/.codex/.chatgpt-projects/g-p-6ac75d79e4348191aee2a481a13700f3/output/douyin-batch/profile`。使用 `--profile`；如果原进程仍占用它，复用 context，不启动第二个 Chrome。
@@ -39,11 +39,12 @@
 
 ## 复用已有 context
 
-将调用写入文件或只传短的导入语句：
+示例默认仅检查。展示本批最终清单并取得二次确认后，才可把 `plan: true` 换成 `confirmPublish: true`。CLI 对应 `--plan` 与 `--confirm-publish`。
 
 ```javascript
 const { runWithContext } = await import('/absolute/path/douyin-upload/scripts/upload.mjs');
 await runWithContext(context, {
+  plan: true,
   manifest: '/absolute/path/upload.json',
   state: '/absolute/path/project/.douyin-upload-state.json',
   concurrency: 4
@@ -54,7 +55,7 @@ await runWithContext(context, {
 
 ## 续跑与结果
 
-相同 `--state` 续跑自动跳过已提交、审核中和已发布记录。点击发布后曾中断，先 `--verify` 只读核对；找不到时保留未知状态，由 agent 检查后台，而不是重发。合集若因未过审暂时不能添加，保留已提交状态，审核通过后重跑，仅补齐合集。
+相同 `--state` 续跑自动跳过已提交、审核中和已发布记录。点击发布后曾中断，先 `--verify` 只读核对；找不到时保留未知状态，由 agent 检查后台，而不是重发。合集若因未过审暂时不能添加，保留已提交状态，审核通过后如仅补齐合集，先核对无待发作品，仅在已确认的合集范围内重跑。
 
 `--plan` 只读检查清单/文件和状态，不启动浏览器、不上传、不写状态；`--verify` 只读访问平台并更新本地核对结果，不点发布、不修改合集。正常上传只有最终一次后台核对，不逐条重开编辑器检查。
 

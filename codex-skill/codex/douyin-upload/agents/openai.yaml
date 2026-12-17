@@ -1,4 +1,4 @@
 interface:
   display_name: "抖音视频上传"
   short_description: "批量上传现成视频和封面，并统一整理合集顺序，支持断点续传"
-  default_prompt: "使用 $douyin-upload 上传这个项目的现成视频和封面，并设置标题、话题和合集。"
+  default_prompt: "使用 $douyin-upload 核对现有视频、封面和本批发布清单，展示后等我再次确认才公开提交。"

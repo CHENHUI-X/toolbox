@@ -1,6 +1,6 @@
 ---
 name: open-kimi-ppt
-description: Create, edit, replicate, read, and export presentations. For every PPT task, the default deliverables are BOTH (1) a self-contained PPTD project folder containing the .pptd manifest plus pages/media dependencies and (2) a locally generated .pptx with embedded fonts and fade slide transitions. Use for any presentation, PowerPoint, PPT/PPTX, slide deck, PPTD, infographic, or poster task unless the user explicitly requests another format. Deliver with normal local file/folder links using absolute paths.
+description: "用户点名 Kimi PPT、提供 PPTD 项目或要求同时交付可编辑 PPTD 工程与本地 PPTX 时使用。普通幻灯片、海报或单纯阅读文件不自动选择此工具。"
 ---
 
 # Definition
@@ -18,17 +18,12 @@ The .pptd format is a simplified abstraction layer over OOXML that follows basic
 
 ## PPT production workflow
 
-### step0. Check local prerequisites
-Default delivery includes PPTX export (and optional `npx open-kimi-ppt-skills serve`), which need a local toolchain. **Before generating**, verify:
-
-1. **Node.js 18+**: run `node --version`. If `node` is missing or the major version is below 18, **stop immediately**, tell the user to install Node.js 18+ from https://nodejs.org (or their OS package manager), and do not continue with PPTX export / `npx` until it is available. Only continue with PPTD-only output when the user explicitly opts out of PPTX.
-2. **npm / npx**: run `npm --version`. They ship with Node.js; if missing, treat Node.js as not installed correctly and guide the user to reinstall/fix PATH.
-3. **python3**: run `python3 --version` (on Windows, `python` may be the correct command). Needed for `export_pptx.py` / `export_images.py`.
-4. **Chrome / Chromium / Edge**: needed by `agent-browser` for PPTX export and visual QA. If export later fails with a browser-launch error, ask the user to install a Chromium-based browser.
-5. Soft deps are auto-handled by the scripts when missing: **PyYAML**, **agent-browser** (≥0.33.2 via npm), and for image QA **Pillow** + **websocket-client**. Network access to `www.kimi.com` and `statics.moonshot.cn` is still required at export time.
+### Local export requirements
+For local export check the required runtime when needed. Reuse a working Node.js 18+, npm/npx, Python 3 and an installed Chromium browser. If a runtime is missing, check existing installations and PATH first. Continue independent PPTD work and report the precise remaining export dependency. Do not install system software without authorization.
+Soft dependencies are handled by the scripts when missing: **PyYAML**, **agent-browser** (≥0.33.2 via npm), and for image QA **Pillow** + **websocket-client**. Network access to `www.kimi.com` and `statics.moonshot.cn` is still required at export time.
 
 ### step1. Read the context thoroughly
-Read **all files uploaded by the user**, the provided URLs, and the pptd format guide `reference/pptd.md` to fully understand the user's requirements.
+Use the relevant supplied files and URLs. Consult `reference/pptd.md` for format-sensitive changes.
 
 ### step2. Understand the user's requirements
 Understand the user's requirements based on the context:
@@ -52,10 +47,10 @@ Understand the user's requirements based on the context:
 4. Finally determine the exact page count
   - If the user requests a specific page count, the user's requirement takes priority
   - Page-by-page outline/script provided: match the number of pages in the outline/script
-  - When a complete and relatively structured document is provided: ask the user how much document content one page should cover, and give an estimated total page count; when only a topic is provided: suggest a recommended page count and confirm with the user
+  - If length is unresolved and affects coverage or pacing, propose a page count and ask once. Reuse the agreed count or page-by-page outline.
 
 #### Clarification and follow-up questions
-When any of the following situations arise, resolve them by asking the user (use the agent's ask/clarification tool when available)
+Resolve the following from the brief and available project material first. Ask only about unresolved choices that affect the deliverable.
 1. Requirements are ambiguous
 - The user's intent is unclear or hard to understand
 - The files/URLs provided by the user are inaccessible
