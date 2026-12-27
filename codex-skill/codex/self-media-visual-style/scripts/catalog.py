@@ -130,8 +130,27 @@ def rebuild(handraw, awesome):
     print(json.dumps(counts, ensure_ascii=False))
 
 
+VIDEO_REVISION = "2aab8be8471849d8b241cd72697639e541c71b81"
+
+
+def video_entries():
+    url = f"https://github.com/Renhuai123/304-video-styles/blob/{VIDEO_REVISION}/styles.json"
+    for row in json.loads((REFERENCES / "video-styles.json").read_text()):
+        yield {
+            "id": f"video:{row['id']:03d}",
+            "source": "video",
+            "kind": "video-reference",
+            "title": row["zh"],
+            "category": row["category"],
+            "description": row["how"],
+            "tags": [row["en"]],
+            "url": url,
+            "links": row["links"],
+        }
+
+
 def original_prompt(entry):
-    if entry["source"] == "handraw":
+    if entry["source"] in ("handraw", "video"):
         return entry["description"]
     source = json.loads((REFERENCES / "sources.json").read_text())["sources"][
         "awesome"
@@ -157,7 +176,7 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     search = commands.add_parser("search")
     search.add_argument("terms", nargs="+")
-    search.add_argument("--source", choices=REPOS)
+    search.add_argument("--source", choices=[*REPOS, "video"])
     search.add_argument("--limit", type=int, default=6)
     show = commands.add_parser("show")
     show.add_argument("id")
@@ -173,7 +192,12 @@ def main():
     if args.command == "rebuild":
         rebuild(args.handraw, args.awesome)
         return
-    entries = json.loads((REFERENCES / "catalog.json").read_text())
+    if args.command == "show" and re.fullmatch(r"video:[0-9]{1,3}", args.id):
+        args.id = f"video:{int(args.id.split(':')[1]):03d}"
+    source = args.source if args.command == "search" else args.id.partition(":")[0]
+    entries = [] if source == "video" else json.loads((REFERENCES / "catalog.json").read_text())
+    if source in (None, "video"):
+        entries.extend(video_entries())
     if args.command == "show":
         entry = next(
             (item.copy() for item in entries if item["id"] == args.id), None
@@ -200,6 +224,9 @@ def main():
         ).casefold()
         score = sum(term.casefold() in text for term in args.terms)
         if score:
+            if entry["source"] == "video":
+                score += sum(term.casefold() in entry["title"].casefold() for term in args.terms)
+                entry = {k: v for k, v in entry.items() if k != "links"}
             ranked.append((score, entry))
     ranked.sort(key=lambda item: (-item[0], item[1]["id"]))
     print(

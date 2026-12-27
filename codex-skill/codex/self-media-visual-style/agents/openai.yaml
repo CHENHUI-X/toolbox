@@ -1,4 +1,4 @@
 interface:
   display_name: "自媒体视觉选风格"
-  short_description: "结合主题与文案，从两个参考库挑选适合的视频、封面和图文画风"
-  default_prompt: "使用 $self-media-visual-style 根据这篇文案选择画风，并给出对应人物、场景和分镜方案。"
+  short_description: "按本期内容选视频画风与镜头，核对旁白是否口语自然、前后连贯"
+  default_prompt: "用 $self-media-visual-style 结合本期内容选择画风和镜头，检查口播是否自然、连贯，并给出可制作的分镜。"

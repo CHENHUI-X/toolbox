@@ -1,0 +1,4 @@
+interface:
+  display_name: "三维剖面科普动画"
+  short_description: "用 Three.js 制作连续三维剖面短片，按真实旁白设计动作并逐帧验收"
+  default_prompt: "用 $three-cutaway-video 制作一条讲清一个机制的三维科普短片，并验证成片和可旋转预览。"
